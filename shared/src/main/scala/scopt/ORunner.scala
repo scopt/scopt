@@ -220,6 +220,7 @@ private[scopt] object ORunner {
     val pendingOptions = ListBuffer() ++ (nonArgs filterNot { _.hasParent })
     val pendingArgs = ListBuffer() ++ (arguments filterNot { _.hasParent })
     val pendingCommands = ListBuffer() ++ (commands filterNot { _.hasParent })
+    val activeParents = collection.mutable.Set.empty[Int]
     var occurrences: Map[OptionDef[_, C], Int] = ListMap[OptionDef[_, C], Int]().withDefaultValue(0)
     var _config: C = init
     var _error = false
@@ -233,6 +234,7 @@ private[scopt] object ORunner {
     def terminate(exitState: Either[String, Unit]): Unit = effects.append(Terminate(exitState))
 
     def pushChildren(opt: OptionDef[?, C]): Unit = {
+      activeParents += opt.id
       // commands are cleared to guarantee that it appears first
       pendingCommands.clear()
 
@@ -365,7 +367,8 @@ private[scopt] object ORunner {
       }
     }
     def handleChecks(c: C): Unit = {
-      Validation.validateValue(checks flatMap { _.checks })(c) match {
+      val activeChecks = checks.filter(_.getParentId.forall(activeParents.contains))
+      Validation.validateValue(activeChecks flatMap { _.checks })(c) match {
         case Right(c) => // do nothing
         case Left(xs) =>
           _error = true

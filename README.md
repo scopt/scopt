@@ -316,7 +316,8 @@ checkConfig( c =>
   else success )
 ```
 
-These are called at the end of parsing.
+These are called at the end of parsing. A check added to a command's `children`
+runs only when that command is selected. Top-level checks apply globally.
 
 #### Commands
 
