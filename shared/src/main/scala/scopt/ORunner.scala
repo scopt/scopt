@@ -392,7 +392,7 @@ private[scopt] object ORunner {
     var processOptions = true
 
     while (i < args.length) {
-      if (args(i) == "--") {
+      if (processOptions && args(i) == "--") {
         processOptions = false
       } else {
         pendingOptions find {
