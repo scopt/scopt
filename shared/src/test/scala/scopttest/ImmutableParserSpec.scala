@@ -437,6 +437,15 @@ Usage: scopt [options]
     assert(result.isDefined && (result.get.a == "--foo") && !result.get.flag)
   }
 
+  test("preserve a second `--` in forwarded arguments") {
+    val options = new scopt.OptionParser[List[String]]("wrapper") {
+      arg[String]("args").unbounded().action((arg, args) => args :+ arg)
+    }
+
+    val command = List("git", "log", "--", "src")
+    assert(options.parse("--" :: command, Nil).contains(command))
+  }
+
   val unitParser1 = new scopt.OptionParser[Config]("scopt") {
     head("scopt", "3.x")
     opt[Unit]('f', "foo").action((x, c) => c.copy(flag = true))
