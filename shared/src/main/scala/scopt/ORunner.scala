@@ -359,7 +359,7 @@ private[scopt] object ORunner {
       Iterator.from(i + 1).takeWhile(j => !isStop(j)).length
     }
     // greedy match
-    def handleShortOptions(g0: String, allowValueOption: Boolean = true): Unit = {
+    def handleShortOptions(g0: String, allowValueOption: Boolean): Unit = {
       val gs = (0 to g0.size - 1).toSeq map { n =>
         g0.substring(0, g0.size - n)
       }
@@ -451,8 +451,9 @@ private[scopt] object ORunner {
             args(i) match {
               case arg if processOptions && arg.startsWith("--") =>
                 handleUnknownOption(arg, exhaustedOptions.find(_.tokensToRead(i, args) > 0))
-              case arg if processOptions && isShortOpt(arg) => handleShortOptions(arg drop 1)
-              case arg if findCommand(arg).isDefined        =>
+              case arg if processOptions && isShortOpt(arg) =>
+                handleShortOptions(arg drop 1, allowValueOption = true)
+              case arg if findCommand(arg).isDefined =>
                 val cmd = findCommand(arg).get
                 handleOccurrence(cmd, pendingCommands)
                 handleArgument(cmd, "")
