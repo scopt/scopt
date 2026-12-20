@@ -265,20 +265,22 @@ arg[String]("<file>...")
 
 #### Occurrence
 
-Each opt/arg carries occurrence information `minOccurs` and `maxOccurs`.
-`minOccurs` specify at least how many times an opt/arg must appear, and
-`maxOccurs` specify at most how many times an opt/arg may appear.
+Each option or argument has a minimum and a maximum number of occurrences.
+The maximum defaults to one. Setting `minOccurs` leaves the maximum unchanged,
+so for a minimum greater than one, also set `maxOccurs` or use `unbounded()`.
 
 Occurrence can be set using the methods on the opt/arg:
 
 ```scala
 opt[String]('o', "out").required()
 opt[String]('o', "out").required().withFallback(() => "default value")
-opt[String]('o', "out").minOccurs(1) // same as above
+opt[String]('o', "out").minOccurs(1) // same as required()
+opt[String]("input").minOccurs(2).maxOccurs(2) // exactly twice
+opt[String]("input").minOccurs(2).unbounded() // at least twice
 arg[String]("<mode>").optional()
 arg[String]("<mode>").minOccurs(0) // same as above
 arg[String]("<file>...").optional().unbounded()
-arg[String]("<file>...").minOccurs(0).maxOccurs(1024) // same as above
+arg[String]("<file>...").minOccurs(0).maxOccurs(1024) // up to 1024 arguments
 ```
 
 #### Visibility
