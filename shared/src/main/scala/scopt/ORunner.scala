@@ -471,7 +471,7 @@ private[scopt] object ORunner {
       i += 1
     }
 
-    pendingOptions.filter(_.hasFallback).foreach { opt =>
+    pendingOptions.filter(opt => opt.hasFallback && occurrences(opt) == 0).foreach { opt =>
       val fallback = opt.getFallback
       if (fallback != null) {
         handleOccurrence(opt, pendingOptions)
