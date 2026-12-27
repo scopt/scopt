@@ -236,6 +236,18 @@ object ImmutableParserSpec extends verify.BasicTestSuite {
     requiredWithFallback(args = Nil, expected = "someFallback")
   }
 
+  test(".unbounded().withFallback() should use the fallback value only if no value is given") {
+    val parser = new scopt.OptionParser[Seq[String]]("scopt") {
+      opt[String]("tag")
+        .unbounded()
+        .withFallback(() => "someFallback")
+        .action((x, c) => c :+ x)
+    }
+    assert(parser.parse(Nil, Nil) == Some(Seq("someFallback")))
+    assert(parser.parse(Seq("--tag", "a"), Nil) == Some(Seq("a")))
+    assert(parser.parse(Seq("--tag", "a", "--tag", "b"), Nil) == Some(Seq("a", "b")))
+  }
+
   test(".hidden() option should still parse ()") {
     unitParserHidden("--debug")
   }
